@@ -1,0 +1,586 @@
+/*
+ * App shell and design tokens (layouts/app.blade.php). Loaded after vendor.css (Bootstrap 5 + Bootstrap Icons) and
+ * app.css, so it can:
+ *   1. define the design tokens and point app.css's and Bootstrap's own variables at them (app-wide look);
+ *   2. undo the Bootstrap defaults that would otherwise change pages written for app.css (compatibility);
+ *   3. lay out the shell: dark sidebar, light top bar, page header strip, content area;
+ *   4. strip the shell for printing.
+ * Light theme only.
+ */
+
+/* ------------------------------------------------------------------ 1. Design tokens */
+
+:root {
+    --am-primary: #1B84FF;
+    --am-primary-active: #0A6FE8;
+    --am-primary-rgb: 27, 132, 255;
+
+    --am-sidebar-bg: #15171C;
+    --am-sidebar-hover: #1E2027;
+    --am-sidebar-border: #1F2229;
+    --am-sidebar-text: #9DA3B4;
+    --am-sidebar-heading: #6B7280;
+    --am-sidebar-w: 265px;
+    --am-sidebar-w-collapsed: 75px;
+    --am-sidebar-transition: .3s ease;
+
+    --am-topbar-bg: #FFFFFF;
+    --am-topbar-h: 70px;
+    --am-topbar-border: #F1F1F4;
+
+    --am-page-bg: #F9F9F9;
+    --am-card-bg: #FFFFFF;
+    --am-card-border: #F1F1F4;
+    --am-card-radius: 0.75rem;
+    --am-card-shadow: 0 1px 3px rgba(0, 0, 0, .06);
+
+    --am-gray-100: #F9F9F9;
+    --am-gray-200: #F1F1F4;
+    --am-gray-300: #DBDFE9;
+    --am-gray-400: #C4CADA;
+    --am-gray-500: #99A1B7;
+    --am-gray-600: #78829D;
+    --am-gray-900: #252F4A;
+
+    /* app.css's variables, so every existing page picks up the tokens without markup changes */
+    --primary: var(--am-primary);
+    --primary-hover: var(--am-primary-active);
+    --text-main: var(--am-gray-900);
+    --text-muted: var(--am-gray-600);
+    --bg-main: var(--am-page-bg);
+    --bg-card: var(--am-card-bg);
+    --border-color: var(--am-card-border);
+
+    /* Bootstrap's variables: same tokens, and the font the project already uses (no new web font) */
+    --bs-primary: var(--am-primary);
+    --bs-primary-rgb: var(--am-primary-rgb);
+    --bs-link-color: var(--am-primary);
+    --bs-link-color-rgb: var(--am-primary-rgb);
+    --bs-link-hover-color: var(--am-primary-active);
+    --bs-body-font-family: var(--font-family);
+    --bs-body-font-size: 14px;
+    --bs-body-color: var(--am-gray-900);
+    --bs-body-bg: var(--am-page-bg);
+    --bs-border-color: var(--am-gray-200);
+    --bs-secondary-color: var(--am-gray-600);
+}
+
+/* ------------------------------------------------------------------ 2. Bootstrap compatibility
+ * app.css resets every element with `* { margin: 0; padding: 0 }` and leaves headings at the browser's sizes.
+ * Bootstrap's reboot uses element selectors, which beat `*`, so restore what the pages were written against.
+ */
+
+h1, h2, h3, h4, h5, h6, p, ul, ol, dl, dd, blockquote, figure, pre, address {
+    margin: 0;
+}
+
+ul, ol {
+    padding-left: 0;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-weight: 700;
+    line-height: inherit;
+}
+
+h1 { font-size: 2em; }
+h2 { font-size: 1.5em; }
+h3 { font-size: 1.17em; }
+h4 { font-size: 1em; }
+h5 { font-size: 0.83em; }
+h6 { font-size: 0.67em; }
+
+legend {
+    float: none;
+    width: auto;
+    padding: 0;
+    margin: 0;
+    font-size: inherit;
+    line-height: inherit;
+}
+
+/* Cards: app.css owns their look; Bootstrap's flex column would also stop a long card breaking across print pages */
+.card {
+    display: block;
+    border-color: var(--am-card-border);
+    border-radius: var(--am-card-radius);
+    box-shadow: var(--am-card-shadow);
+}
+
+.card-header {
+    background-color: var(--am-card-bg);
+    border-bottom-color: var(--am-card-border);
+}
+
+/* Buttons: drive Bootstrap's button rules with app.css's look, so hover / focus / active states agree */
+.btn-primary {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: var(--am-primary);
+    --bs-btn-border-color: var(--am-primary);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--am-primary-active);
+    --bs-btn-hover-border-color: var(--am-primary-active);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--am-primary-active);
+    --bs-btn-active-border-color: var(--am-primary-active);
+    --bs-btn-disabled-color: #fff;
+    --bs-btn-disabled-bg: var(--am-primary);
+    --bs-btn-disabled-border-color: var(--am-primary);
+    --bs-btn-focus-shadow-rgb: var(--am-primary-rgb);
+}
+
+.btn-secondary {
+    --bs-btn-color: var(--am-gray-900);
+    --bs-btn-bg: #fff;
+    --bs-btn-border-color: var(--am-gray-300);
+    --bs-btn-hover-color: var(--am-gray-900);
+    --bs-btn-hover-bg: var(--am-gray-100);
+    --bs-btn-hover-border-color: var(--am-gray-400);
+    --bs-btn-active-color: var(--am-gray-900);
+    --bs-btn-active-bg: var(--am-gray-200);
+    --bs-btn-active-border-color: var(--am-gray-400);
+    --bs-btn-disabled-color: var(--am-gray-600);
+    --bs-btn-disabled-bg: #fff;
+    --bs-btn-disabled-border-color: var(--am-gray-300);
+    --bs-btn-focus-shadow-rgb: var(--am-primary-rgb);
+    border-color: var(--am-gray-300);
+}
+
+/* Tables: Bootstrap paints every cell white (hiding app.css's row hover) and adds a bottom margin */
+.table {
+    --bs-table-bg: transparent;
+    --bs-table-color: inherit;
+    --bs-table-border-color: var(--am-card-border);
+    margin-bottom: 0;
+}
+
+/* Form fields: keep room for Bootstrap's select arrow, and focus in the primary colour */
+.form-control, .form-select {
+    border-color: var(--am-gray-300);
+}
+
+.form-select {
+    padding-right: 2.25rem;
+}
+
+.form-control:focus, .form-select:focus, .form-check-input:focus {
+    border-color: var(--am-primary);
+    box-shadow: 0 0 0 3px rgba(var(--am-primary-rgb), .15);
+}
+
+.form-check-input:checked {
+    background-color: var(--am-primary);
+    border-color: var(--am-primary);
+}
+
+/* Tabs: no white box behind the active tab on the grey page */
+.nav-tabs {
+    --bs-nav-tabs-link-active-bg: transparent;
+    --bs-nav-tabs-link-active-border-color: transparent;
+    --bs-nav-tabs-link-hover-border-color: transparent;
+}
+
+/* app.css's .nav-item styled the OLD sidebar's links; the tab bars' <li class="nav-item"> inherited its padding and
+ * its blue hover background. The new sidebar uses .am-menu-link, so undo it for the tab bars. */
+.nav-tabs .nav-item,
+.nav-tabs .nav-item:hover,
+.nav-tabs .nav-item.active {
+    display: list-item;
+    padding: 0;
+    background-color: transparent;
+    color: inherit;
+}
+
+/* ------------------------------------------------------------------ 3. Shell */
+
+body.am-body {
+    background-color: var(--am-page-bg);
+}
+
+/* Sidebar */
+.am-sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1040;
+    display: flex;
+    flex-direction: column;
+    width: var(--am-sidebar-w);
+    background-color: var(--am-sidebar-bg);
+    border-right: 1px solid var(--am-sidebar-border);
+    overflow: hidden;
+    transition: width var(--am-sidebar-transition), transform var(--am-sidebar-transition);
+}
+
+.am-brand {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    height: var(--am-topbar-h);
+    padding: 0 1.25rem;
+    border-bottom: 1px solid var(--am-sidebar-border);
+}
+
+.am-brand-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+    color: #fff;
+    text-decoration: none;
+}
+
+.am-brand-link:hover {
+    color: #fff;
+    text-decoration: none;
+}
+
+.am-brand-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: 0.5rem;
+    background-color: var(--am-primary);
+    color: #fff;
+    font-size: 1.1rem;
+}
+
+.am-brand-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    white-space: nowrap;
+}
+
+.am-brand-name {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.am-brand-tagline {
+    font-size: 11px;
+    color: var(--am-sidebar-heading);
+}
+
+.am-menu {
+    flex: 1;
+    padding: 0.75rem;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+.am-menu-heading {
+    padding: 1rem 0.75rem 0.4rem;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--am-sidebar-heading);
+}
+
+.am-menu-heading:first-child {
+    padding-top: 0.25rem;
+}
+
+.am-menu-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 2px;
+    padding: 0.6rem 0.75rem;
+    border-radius: 0.5rem;
+    color: var(--am-sidebar-text);
+    font-weight: 500;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: background-color .15s, color .15s;
+}
+
+.am-menu-link:hover {
+    background-color: var(--am-sidebar-hover);
+    color: #fff;
+    text-decoration: none;
+}
+
+.am-menu-link.active {
+    background-color: var(--am-primary);
+    color: #fff;
+}
+
+.am-menu-link .bi {
+    flex-shrink: 0;
+    width: 1.25rem;
+    font-size: 1.1rem;
+    text-align: center;
+}
+
+/* Main column: offset by the sidebar */
+.am-main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 100vh;
+    margin-left: var(--am-sidebar-w);
+    transition: margin-left var(--am-sidebar-transition);
+}
+
+/* Top bar */
+.am-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    height: var(--am-topbar-h);
+    padding: 0 1.5rem;
+    background-color: var(--am-topbar-bg);
+    border-bottom: 1px solid var(--am-topbar-border);
+}
+
+.am-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border: 0;
+    border-radius: 0.5rem;
+    background: transparent;
+    color: var(--am-gray-600);
+    font-size: 1.35rem;
+    cursor: pointer;
+}
+
+.am-icon-btn:hover {
+    background-color: var(--am-gray-200);
+    color: var(--am-gray-900);
+}
+
+.am-user {
+    margin-left: auto;
+}
+
+.am-avatar-btn {
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+}
+
+.am-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: rgba(var(--am-primary-rgb), .12);
+    color: var(--am-primary);
+    font-weight: 700;
+    font-size: 0.9rem;
+    letter-spacing: 0.02em;
+}
+
+.am-avatar-btn:focus-visible .am-avatar,
+.am-avatar-btn[aria-expanded="true"] .am-avatar {
+    box-shadow: 0 0 0 3px rgba(var(--am-primary-rgb), .25);
+}
+
+.am-user-menu {
+    min-width: 15rem;
+    padding: 0.5rem 0;
+    border-color: var(--am-card-border);
+    border-radius: var(--am-card-radius);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .08);
+}
+
+.am-user-menu .dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+}
+
+.am-user-menu .dropdown-item:active {
+    background-color: var(--am-primary);
+}
+
+.am-user-name {
+    font-weight: 600;
+    color: var(--am-gray-900);
+}
+
+.am-user-role {
+    font-size: 0.8rem;
+    color: var(--am-gray-600);
+}
+
+/* Page header strip */
+.am-page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    padding: 1rem 1.5rem;
+    background-color: #fff;
+    border-bottom: 1px solid var(--am-card-border);
+}
+
+.am-page-title {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--am-gray-900);
+}
+
+.am-page-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.am-page-actions:empty {
+    display: none;
+}
+
+/* Content */
+.am-content {
+    flex-grow: 1;
+    padding: 1.5rem;
+}
+
+.am-backdrop {
+    display: none;
+}
+
+/* Collapsed sidebar (lg and up): icons only */
+@media (min-width: 992px) {
+    .am-sidebar-collapsed .am-sidebar {
+        width: var(--am-sidebar-w-collapsed);
+    }
+
+    .am-sidebar-collapsed .am-main {
+        margin-left: var(--am-sidebar-w-collapsed);
+    }
+
+    .am-sidebar-collapsed .am-brand {
+        justify-content: center;
+        padding: 0;
+    }
+
+    .am-sidebar-collapsed .am-brand-text,
+    .am-sidebar-collapsed .am-menu-label {
+        display: none;
+    }
+
+    .am-sidebar-collapsed .am-menu-heading {
+        height: 1px;
+        margin: 0.6rem 0.5rem;
+        padding: 0;
+        overflow: hidden;
+        background-color: var(--am-sidebar-border);
+        color: transparent;
+    }
+
+    .am-sidebar-collapsed .am-menu-link {
+        justify-content: center;
+        padding: 0.65rem 0;
+    }
+}
+
+/* Below lg: off-canvas sidebar opened by the top bar's hamburger */
+@media (max-width: 991.98px) {
+    .am-sidebar {
+        transform: translateX(-100%);
+    }
+
+    .am-sidebar-open .am-sidebar {
+        transform: none;
+        box-shadow: 0 0 24px rgba(0, 0, 0, .35);
+    }
+
+    .am-main {
+        margin-left: 0;
+    }
+
+    .am-sidebar-open .am-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 1035;
+        display: block;
+        background-color: rgba(21, 23, 28, .45);
+    }
+
+    .am-topbar,
+    .am-page-header,
+    .am-content {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .am-sidebar,
+    .am-main {
+        transition: none;
+    }
+}
+
+/* ------------------------------------------------------------------ 4. Print
+ * Ctrl+P on an app page: no sidebar, no top bar, no left offset, and long tables break across pages.
+ * (The dedicated print views use layouts.print / assets.labels and never load this shell.)
+ */
+@media print {
+    .am-sidebar,
+    .am-topbar,
+    .am-backdrop,
+    .am-page-actions {
+        display: none !important;
+    }
+
+    body.am-body {
+        background: #fff;
+    }
+
+    .am-main {
+        display: block;
+        min-height: 0;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .am-page-header {
+        padding: 0 0 0.5rem;
+        border: 0;
+        background: none;
+    }
+
+    .am-content {
+        padding: 0 !important;
+    }
+
+    .card {
+        overflow: visible;
+        box-shadow: none;
+        break-inside: auto;
+    }
+
+    .table-responsive {
+        overflow: visible !important;
+    }
+
+    .table tr {
+        break-inside: avoid;
+    }
+}

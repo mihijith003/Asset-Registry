@@ -1,3 +1,14 @@
+{{--
+    Authenticated app shell: fixed dark sidebar, light top bar, page header strip, content area.
+    Styles: resources/css/layout.css (on Bootstrap 5 from npm). Behaviour: resources/js/layout.js.
+
+    Interface (unchanged, so existing pages render as they are):
+      <x-app-layout>                              @extends('layouts.app')
+          <x-slot name="header">Title</x-slot>    @section('header', 'Title')
+          <x-slot name="actions">...</x-slot>     @section('actions') ... @endsection    (optional, NEW: header buttons)
+          ...page content...                      @section('content') ... @endsection
+      </x-app-layout>
+--}}
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
@@ -9,100 +20,64 @@
 
     <title>{{ config('app.name', 'Asset Management') }}</title>
 
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    {{-- Apply the remembered sidebar state before first paint (no flash); resources/js/layout.js keeps it in sync. --}}
+    <script>try { if (localStorage.getItem('am-sidebar') === 'collapsed') { document.documentElement.classList.add('am-sidebar-collapsed'); } } catch (e) {}</script>
+
+    @vite(['resources/css/vendor.css', 'resources/css/app.css', 'resources/css/layout.css', 'resources/js/app.js'])
 </head>
-<body>
-    <div class="layout-wrapper">
-        <!-- Sidebar -->
-        <aside class="sidebar">
-            <div class="sidebar-header">
-                Asset Manager
-            </div>
-            
-            <nav class="sidebar-nav">
-                <a href="{{ route('dashboard') }}" class="nav-item {{ request()->routeIs('dashboard') ? 'active' : '' }}">
-                    Dashboard
-                </a>
-                <a href="{{ route('assets.index') }}" class="nav-item {{ request()->routeIs('assets.*') ? 'active' : '' }}">
-                    Asset Registry
-                </a>
-                <a href="{{ route('master-files.index') }}" class="nav-item {{ request()->routeIs('master-files.*') ? 'active' : '' }}">
-                    Master Files
-                </a>
-                <a href="{{ route('depreciation.index') }}" class="nav-item {{ request()->routeIs('depreciation.*') ? 'active' : '' }}">
-                    Depreciation
-                </a>
-                <a href="{{ route('asset-modifications.index') }}" class="nav-item {{ request()->routeIs('asset-modifications.*') ? 'active' : '' }}">
-                    Asset Modification
-                </a>
-                <a href="{{ route('asset-revaluations.index') }}" class="nav-item {{ request()->routeIs('asset-revaluations.*') ? 'active' : '' }}">
-                    Revaluation
-                </a>
-                <a href="{{ route('asset-sales.index') }}" class="nav-item {{ request()->routeIs('asset-sales.*') ? 'active' : '' }}">
-                    Asset Sale
-                </a>
-                <a href="{{ route('asset-disposals.index') }}" class="nav-item {{ request()->routeIs('asset-disposals.*') ? 'active' : '' }}">
-                    Asset Disposal
-                </a>
-                <a href="{{ route('reports.index') }}" class="nav-item {{ request()->routeIs('reports.*') ? 'active' : '' }}">
-                    Reporting
-                </a>
-            </nav>
-        </aside>
+<body class="am-body">
+    @include('layouts.partials.app-sidebar')
+    <div class="am-backdrop" data-am-sidebar-close></div>
 
-        <!-- Main Content -->
-        <div class="main-content">
-            <header class="top-header">
-                <div class="page-title">
-                    @if (isset($header))
-                        {{ $header }}
-                    @else
-                        @yield('header', 'Overview')
-                    @endif
-                </div>
+    <div class="am-main">
+        @include('layouts.partials.app-topbar')
 
-                @auth
-                    <div class="header-user">
-                        <span>{{ Auth::user()->name }}</span>
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-                            <button type="submit" class="logout-btn">Logout</button>
-                        </form>
-                    </div>
-                @endauth
-            </header>
-
-            <main class="content-container">
-                @if (session('success'))
-                    <div class="alert alert-success">
-                        {{ session('success') }}
-                    </div>
-                @endif
-
-                @if (session('error'))
-                    <div class="alert alert-error">
-                        {{ session('error') }}
-                    </div>
-                @endif
-
-                @if (isset($errors) && $errors->any())
-                    <div class="alert alert-error">
-                        <strong>Please fix the following errors:</strong>
-                        <ul style="margin-top: 0.5rem; padding-left: 1.5rem;">
-                            @foreach ($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endif
-
-                @if (isset($slot) && !empty((string)$slot))
-                    {{ $slot }}
+        <div class="am-page-header">
+            <h1 class="am-page-title">
+                @if (isset($header))
+                    {{ $header }}
                 @else
-                    @yield('content')
+                    @yield('header', 'Overview')
                 @endif
-            </main>
+            </h1>
+            @if (isset($actions) || View::hasSection('actions'))
+                <div class="am-page-actions">
+                    @isset($actions){{ $actions }}@endisset
+                    @yield('actions')
+                </div>
+            @endif
         </div>
+
+        <main class="am-content">
+            @if (session('success'))
+                <div class="alert alert-success">
+                    {{ session('success') }}
+                </div>
+            @endif
+
+            @if (session('error'))
+                <div class="alert alert-error">
+                    {{ session('error') }}
+                </div>
+            @endif
+
+            @if (isset($errors) && $errors->any())
+                <div class="alert alert-error">
+                    <strong>Please fix the following errors:</strong>
+                    <ul style="margin-top: 0.5rem; padding-left: 1.5rem;">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            @if (isset($slot) && !empty((string)$slot))
+                {{ $slot }}
+            @else
+                @yield('content')
+            @endif
+        </main>
     </div>
 </body>
 </html>

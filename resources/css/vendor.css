@@ -1,0 +1,7 @@
+/*
+ * Third-party CSS for the authenticated app shell (layouts/app.blade.php), bundled by Vite from npm - no CDN.
+ * Loaded BEFORE app.css and layout.css, so the app's own rules win where they overlap.
+ * Not loaded by the login / register / guest pages, which keep their current look.
+ */
+@import 'bootstrap/dist/css/bootstrap.min.css';
+@import 'bootstrap-icons/font/bootstrap-icons.min.css';

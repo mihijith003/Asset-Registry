@@ -1,4 +1,10 @@
-import './bootstrap';
+import './bootstrap';   // Laravel's axios setup (not Bootstrap the CSS framework)
+
+// Bootstrap 5 JS from npm (dropdowns etc.); its CSS is resources/css/vendor.css, loaded by the app layout only.
+import * as bootstrap from 'bootstrap';
+window.bootstrap = bootstrap;
+
+import './layout';
 
 import Alpine from 'alpinejs';
 
