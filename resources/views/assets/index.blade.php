@@ -142,8 +142,8 @@
                 <h3>Registered Assets</h3>
                 <p>Overview of all active assets in the database.</p>
             </div>
-            <div style="display: flex; align-items: center; gap: 1rem;">
-                <span style="font-size: 0.875rem; color: var(--text-muted);">Total: {{ $assets->count() }}</span>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <span class="badge badge-secondary">Total: {{ $assets->count() }}</span>
                 @include('partials.print-summary-button', ['route' => 'assets.print'])
                 {{-- QR label sheet for the same filter (raw query string, as the print button does); "Start at" skips
                      the slots already used on a part-used sticker sheet. --}}
@@ -153,16 +153,18 @@
                 @php
                     $labelQuery = array_filter(\Illuminate\Support\Arr::except($labelQuery, ['start', 'asset']), 'is_scalar');
                 @endphp
-                <form method="GET" action="{{ route('assets.labels') }}" target="_blank" data-label-form style="display: flex; align-items: center; gap: 0.5rem; margin: 0;">
+                <form method="GET" action="{{ route('assets.labels') }}" target="_blank" data-label-form class="d-flex align-items-center gap-2 m-0">
                     @foreach ($labelQuery as $key => $value)
                         <input type="hidden" name="{{ $key }}" value="{{ $value }}">
                     @endforeach
                     {{-- Set and enabled only by a row's Label button (script at the bottom of this page). --}}
                     <input type="hidden" name="asset" value="" disabled data-label-asset-input>
-                    <label for="label_start" style="font-size: 0.875rem; color: var(--text-muted); white-space: nowrap;">Start at label</label>
+                    <label for="label_start" class="form-label mb-0 text-nowrap text-secondary">Start at label</label>
                     <input type="number" id="label_start" name="start" value="1" min="1" max="{{ \App\Http\Controllers\AssetController::LABELS_PER_PAGE }}"
                            class="form-control" style="width: 4.5rem;">
-                    <button type="submit" class="btn btn-secondary">Print Labels</button>
+                    <button type="submit" class="btn btn-secondary">
+                        <i class="bi bi-tag me-1" aria-hidden="true"></i>Print Labels
+                    </button>
                 </form>
             </div>
         </div>
@@ -184,7 +186,7 @@
                         <th class="text-right">Net Book Value</th>
                         <th>Registered At</th>
                         {{-- NEW: per-row actions --}}
-                        <th class="no-sort" style="text-align: right;">Actions</th>
+                        <th class="no-sort text-right">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -266,7 +268,7 @@
                             <td class="text-right" style="font-weight: 500;" data-order="{{ $bookValue }}">{{ money($bookValue) }}</td>
                             <td>{{ $asset->created_at ? $asset->created_at->format('Y-m-d') : '-' }}</td>
                             {{-- NEW: opens the Allocate dialog (script at the bottom of this page) --}}
-                            <td style="text-align: right;">
+                            <td class="text-right text-nowrap">
                                 <button type="button" class="btn btn-secondary" data-allocate
                                         data-action="{{ route('assets.allocate', $asset->id) }}"
                                         data-asset="{{ $asset->asset_code }} - {{ trim(($asset->brand?->name ?? $asset->brand_name) . ' ' . $asset->model) }}"
@@ -275,10 +277,10 @@
                                             'label' => $a->label,
                                             'by' => $a->allocated_by,
                                             'at' => $a->created_at?->format('Y-m-d H:i'),
-                                        ])->values()->toJson() }}">Allocate</button>
+                                        ])->values()->toJson() }}"><i class="bi bi-person-check me-1" aria-hidden="true"></i>Allocate</button>
                                 {{-- One label for this asset; the script adds the toolbar's "Start at label" value. --}}
                                 <a href="{{ route('assets.labels', $labelQuery + ['asset' => $asset->id]) }}" target="_blank" rel="noopener"
-                                   class="btn btn-secondary" data-label-asset="{{ $asset->id }}" title="Print a label for {{ $asset->asset_code }}">Label</a>
+                                   class="btn btn-secondary" data-label-asset="{{ $asset->id }}" title="Print a label for {{ $asset->asset_code }}"><i class="bi bi-tag me-1" aria-hidden="true"></i>Label</a>
                             </td>
                         </tr>
                     @endforeach
