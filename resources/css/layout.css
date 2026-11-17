@@ -146,6 +146,23 @@ legend {
     border-color: var(--am-gray-300);
 }
 
+/* app.css has no .btn-danger; Bootstrap's is used (profile: Delete Account), in the app's own danger colour */
+.btn-danger {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: var(--danger);
+    --bs-btn-border-color: var(--danger);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--danger-hover);
+    --bs-btn-hover-border-color: var(--danger-hover);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--danger-hover);
+    --bs-btn-active-border-color: var(--danger-hover);
+    --bs-btn-disabled-color: #fff;
+    --bs-btn-disabled-bg: var(--danger);
+    --bs-btn-disabled-border-color: var(--danger);
+    --bs-btn-focus-shadow-rgb: 239, 68, 68;
+}
+
 /* Tables: Bootstrap paints every cell white (hiding app.css's row hover) and adds a bottom margin */
 .table {
     --bs-table-bg: transparent;
