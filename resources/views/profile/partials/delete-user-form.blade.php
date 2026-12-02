@@ -1,55 +1,78 @@
-<section class="space-y-6">
-    <header>
-        <h2 class="text-lg font-medium text-gray-900">
-            {{ __('Delete Account') }}
-        </h2>
-
-        <p class="mt-1 text-sm text-gray-600">
-            {{ __('Once your account is deleted, all of its resources and data will be permanently deleted. Before deleting your account, please download any data or information that you wish to retain.') }}
+{{--
+    Delete account (profile.destroy, DELETE). The confirmation uses the app's own dialog pattern
+    (.modal-overlay / .modal-box, as on the registry), not the Breeze Alpine modal. Errors are in the
+    "userDeletion" bag, and the dialog reopens by itself when the password was wrong.
+--}}
+@php
+    $deletionFailed = $errors->userDeletion->isNotEmpty();
+@endphp
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h3>{{ __('Delete Account') }}</h3>
+            <p>{{ __('Once your account is deleted, all of its resources and data will be permanently deleted.') }}</p>
+        </div>
+    </div>
+    <div class="card-body">
+        <p style="margin-bottom: 1rem; color: var(--text-muted);">
+            {{ __('Before deleting your account, please download any data or information that you wish to retain.') }}
         </p>
-    </header>
+        <button type="button" class="btn btn-danger" data-delete-account-open>
+            <i class="bi bi-trash3 me-1" aria-hidden="true"></i>{{ __('Delete Account') }}
+        </button>
+    </div>
+</div>
 
-    <x-danger-button
-        x-data=""
-        x-on:click.prevent="$dispatch('open-modal', 'confirm-user-deletion')"
-    >{{ __('Delete Account') }}</x-danger-button>
+<div id="delete-account-modal" class="modal-overlay" @unless ($deletionFailed) hidden @endunless>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="delete-account-title">
+        <h3 id="delete-account-title">{{ __('Are you sure you want to delete your account?') }}</h3>
+        <p class="modal-sub">
+            {{ __('Once your account is deleted, all of its resources and data will be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.') }}
+        </p>
 
-    <x-modal name="confirm-user-deletion" :show="$errors->userDeletion->isNotEmpty()" focusable>
-        <form method="post" action="{{ route('profile.destroy') }}" class="p-6">
+        <form method="post" action="{{ route('profile.destroy') }}">
             @csrf
             @method('delete')
 
-            <h2 class="text-lg font-medium text-gray-900">
-                {{ __('Are you sure you want to delete your account?') }}
-            </h2>
-
-            <p class="mt-1 text-sm text-gray-600">
-                {{ __('Once your account is deleted, all of its resources and data will be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.') }}
-            </p>
-
-            <div class="mt-6">
-                <x-input-label for="password" value="{{ __('Password') }}" class="sr-only" />
-
-                <x-text-input
-                    id="password"
-                    name="password"
-                    type="password"
-                    class="mt-1 block w-3/4"
-                    placeholder="{{ __('Password') }}"
-                />
-
-                <x-input-error :messages="$errors->userDeletion->get('password')" class="mt-2" />
+            <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="delete_account_password">{{ __('Password') }}</label>
+                <input type="password" id="delete_account_password" name="password" class="form-control"
+                       placeholder="{{ __('Password') }}" required autocomplete="current-password">
+                @foreach ($errors->userDeletion->get('password') as $message)
+                    <div class="error-text">{{ $message }}</div>
+                @endforeach
             </div>
 
-            <div class="mt-6 flex justify-end">
-                <x-secondary-button x-on:click="$dispatch('close')">
-                    {{ __('Cancel') }}
-                </x-secondary-button>
-
-                <x-danger-button class="ms-3">
-                    {{ __('Delete Account') }}
-                </x-danger-button>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" data-delete-account-cancel>{{ __('Cancel') }}</button>
+                <button type="submit" class="btn btn-danger">{{ __('Delete Account') }}</button>
             </div>
         </form>
-    </x-modal>
-</section>
+    </div>
+</div>
+
+<script>
+    (function () {
+        var modal = document.getElementById('delete-account-modal');
+        if (!modal) { return; }
+        var password = document.getElementById('delete_account_password');
+
+        function open() {
+            modal.hidden = false;
+            password.focus();
+        }
+
+        function close() {
+            modal.hidden = true;
+            password.value = '';
+        }
+
+        document.querySelector('[data-delete-account-open]').addEventListener('click', open);
+        modal.querySelector('[data-delete-account-cancel]').addEventListener('click', close);
+        modal.addEventListener('click', function (e) { if (e.target === modal) { close(); } });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) { close(); } });
+
+        // Reopened because the password was wrong: put the cursor back in the field.
+        if (!modal.hidden) { password.focus(); }
+    })();
+</script>
