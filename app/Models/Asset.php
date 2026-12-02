@@ -29,6 +29,8 @@ class Asset extends Model
         'useful_life_months',
         'monthly_depreciation',
         'comments',
+        'external_reference',
+        'source_system',
         'merged_into_asset_id', // NEW: set on the original assets once they are combined into a new asset
         'superseded_by_asset_id', // NEW: set on the old asset when superseded by a revalued successor asset
         'origin_asset_id', // NEW: for a removed component, the asset it originally came with

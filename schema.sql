@@ -91,6 +91,8 @@ CREATE TABLE assets (
     monthly_depreciation DECIMAL(12,2) NULL,
     residual_value DECIMAL(12,2) NOT NULL DEFAULT 0.00,
     comments TEXT NULL,
+    external_reference VARCHAR(100) NULL,   -- id of the asset in the integrating system (API)
+    source_system VARCHAR(50) NULL,
     merged_into_asset_id BIGINT UNSIGNED NULL,
     supereseded_by_asset_id BIGINT UNSIGNED NULL,
     origin_asset_id BIGINT UNSIGNED NULL,
@@ -98,6 +100,7 @@ CREATE TABLE assets (
     updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     deleted_at TIMESTAMP NULL,           
     UNIQUE KEY uq_assets_code (asset_code),
+    UNIQUE KEY uq_assets_external_reference (external_reference),
 
     CONSTRAINT fk_assets_type FOREIGN KEY (asset_type_id)
         REFERENCES asset_types(id) ON DELETE RESTRICT,
