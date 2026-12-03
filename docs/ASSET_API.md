@@ -3,7 +3,7 @@
 Push assets from your system into the Asset Registry. Each push creates one asset and returns the
 registry's own `asset_code`.
 
-- **Base URL:** `https://<our-host>/api/v1`
+- **Base URL:** `https://aws2.erav.lk/api/v1`
 - **Auth:** `Authorization: Bearer <API key>` (we send you the key privately). Missing/wrong key -> `401`.
 - **Format:** JSON. Send `Content-Type: application/json` and `Accept: application/json`.
 - Optional header `X-Source-System: <your-system-name>` is stored on the asset for traceability.
@@ -66,9 +66,3 @@ Example:
 | `429` | Rate limit (120 requests/minute) |
 
 Retrying after a timeout or `5xx` is safe as long as you resend the same `external_reference`.
-
-## Our side (set-up)
-
-1. Run `php artisan migrate` (adds `external_reference` and `source_system` to `assets`).
-2. Set `ASSET_API_KEY=<long random string>` in `.env`. The API stays disabled while it is empty.
-3. Use HTTPS in production.
